@@ -1,0 +1,37 @@
+# Self-Hosted Open-Source Appwrite + USBabyNames Local Stack
+#
+# Official Appwrite self-hosting runs Appwrite's multi-container stack via Docker.
+# Step 1 (one-time): Launch the official Appwrite stack cleanly:
+#   docker run -it --rm \
+#     --volume /var/run/docker.sock:/var/run/docker.sock \
+#     --volume "$(pwd)"/appwrite:/usr/src/code/appwrite:rw \
+#     --entrypoint="install" \
+#     appwrite/appwrite:1.6.1
+#
+# Step 2 (optional): Run the USBabyNames Vite frontend & ETL container alongside Appwrite
+# with `docker compose up web`.
+
+services:
+  web:
+    image: node:20-alpine
+    working_dir: /app/web
+    volumes:
+      - ./web:/app/web
+    ports:
+      - "5173:5173"
+    env_file:
+      - path: .env
+        required: false
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
+    restart: unless-stopped
+
+  etl:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+    env_file:
+      - path: .env
+        required: false
+    profiles: ["etl"]
+    command: sh -c "python3 etl/build_graphs.py && python3 etl/seed_appwrite.py"

@@ -1,0 +1,144 @@
+{
+  "projectId": "usbabynames",
+  "projectName": "USBabyNames",
+  "databases": [
+    {
+      "$id": "usbabynames_db",
+      "name": "USBabyNames Atlas",
+      "enabled": true
+    }
+  ],
+  "collections": [
+    {
+      "$id": "graph_snapshots",
+      "databaseId": "usbabynames_db",
+      "name": "Connected Cloud Graph Snapshots",
+      "enabled": true,
+      "documentSecurity": false,
+      "permissions": ["read(\"any\")"],
+      "attributes": [
+        { "key": "snapshot_key", "type": "string", "size": 64, "required": true },
+        { "key": "lens", "type": "string", "size": 32, "required": true },
+        { "key": "year", "type": "integer", "required": true },
+        { "key": "node_count", "type": "integer", "required": true },
+        { "key": "edge_count", "type": "integer", "required": true },
+        { "key": "graph_json", "type": "string", "size": 1000000, "required": true }
+      ],
+      "indexes": [
+        { "key": "idx_lens_year", "type": "unique", "attributes": ["lens", "year"] }
+      ]
+    },
+    {
+      "$id": "name_profiles",
+      "databaseId": "usbabynames_db",
+      "name": "Name Profiles & Timelines",
+      "enabled": true,
+      "documentSecurity": false,
+      "permissions": ["read(\"any\")"],
+      "attributes": [
+        { "key": "name", "type": "string", "size": 64, "required": true },
+        { "key": "name_lower", "type": "string", "size": 64, "required": true },
+        { "key": "phonetic_key", "type": "string", "size": 24, "required": true },
+        { "key": "sex_profile", "type": "string", "size": 16, "required": true },
+        { "key": "female_pct", "type": "double", "required": true },
+        { "key": "total_births", "type": "integer", "required": true },
+        { "key": "peak_year", "type": "integer", "required": true },
+        { "key": "peak_count", "type": "integer", "required": true },
+        { "key": "peak_rank", "type": "integer", "required": true },
+        { "key": "crossover_year", "type": "integer", "required": false },
+        { "key": "shockwave_score", "type": "double", "required": true },
+        { "key": "comeback_score", "type": "double", "required": true },
+        { "key": "constellation", "type": "string", "size": 48, "required": true },
+        { "key": "origin_note", "type": "string", "size": 512, "required": false },
+        { "key": "yearly_json", "type": "string", "size": 65535, "required": true },
+        { "key": "states_json", "type": "string", "size": 65535, "required": false }
+      ],
+      "indexes": [
+        { "key": "idx_name_lower", "type": "unique", "attributes": ["name_lower"] },
+        { "key": "idx_name_fulltext", "type": "fulltext", "attributes": ["name"] },
+        { "key": "idx_phonetic", "type": "key", "attributes": ["phonetic_key"] },
+        { "key": "idx_total_births", "type": "key", "attributes": ["total_births"] }
+      ]
+    },
+    {
+      "$id": "yearly_macro",
+      "databaseId": "usbabynames_db",
+      "name": "Yearly Macro Trends",
+      "enabled": true,
+      "documentSecurity": false,
+      "permissions": ["read(\"any\")"],
+      "attributes": [
+        { "key": "year", "type": "integer", "required": true },
+        { "key": "total_births", "type": "integer", "required": true },
+        { "key": "boys_births", "type": "integer", "required": false },
+        { "key": "girls_births", "type": "integer", "required": false },
+        { "key": "male_pct", "type": "double", "required": false },
+        { "key": "female_pct", "type": "double", "required": false },
+        { "key": "unique_names", "type": "integer", "required": true },
+        { "key": "top10_share_pct", "type": "double", "required": true },
+        { "key": "top_boy", "type": "string", "size": 64, "required": true },
+        { "key": "top_girl", "type": "string", "size": 64, "required": true }
+      ],
+      "indexes": [
+        { "key": "idx_year", "type": "unique", "attributes": ["year"] }
+      ]
+    },
+    {
+      "$id": "wiki_cache",
+      "databaseId": "usbabynames_db",
+      "name": "Wikipedia Name History & Famous People Cache",
+      "enabled": true,
+      "documentSecurity": false,
+      "permissions": ["read(\"any\")"],
+      "attributes": [
+        { "key": "name_lower", "type": "string", "size": 64, "required": true },
+        { "key": "history_summary", "type": "string", "size": 4000, "required": false },
+        { "key": "famous_json", "type": "string", "size": 32000, "required": true },
+        { "key": "updated_at", "type": "string", "size": 40, "required": true }
+      ],
+      "indexes": [
+        { "key": "idx_wiki_name", "type": "unique", "attributes": ["name_lower"] }
+      ]
+    },
+    {
+      "$id": "user_shortlists",
+      "databaseId": "usbabynames_db",
+      "name": "Community Shortlists & Favorites",
+      "enabled": true,
+      "documentSecurity": true,
+      "permissions": ["read(\"any\")", "create(\"users\")"],
+      "attributes": [
+        { "key": "user_id", "type": "string", "size": 64, "required": true },
+        { "key": "name", "type": "string", "size": 64, "required": true },
+        { "key": "year_context", "type": "integer", "required": false },
+        { "key": "note", "type": "string", "size": 256, "required": false }
+      ],
+      "indexes": [
+        { "key": "idx_user", "type": "key", "attributes": ["user_id"] },
+        { "key": "idx_fav_name", "type": "key", "attributes": ["name"] }
+      ]
+    }
+  ],
+  "buckets": [
+    {
+      "$id": "ssa-raw-archive",
+      "name": "SSA Raw Dataset Archive",
+      "enabled": true,
+      "fileSecurity": false,
+      "permissions": ["read(\"any\")"],
+      "maximumFileSize": 30000000,
+      "allowedFileExtensions": ["zip", "txt", "json"]
+    }
+  ],
+  "functions": [
+    {
+      "$id": "wiki-enricher",
+      "name": "Wikipedia Name History & Famous People Enricher",
+      "runtime": "python-3.11",
+      "execute": ["any"],
+      "entrypoint": "src/main.py",
+      "path": "functions/wiki-enricher",
+      "timeout": 15
+    }
+  ]
+}

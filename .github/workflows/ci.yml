@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  etl-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile check
+        run: python -m compileall -q etl tests functions
+      - name: Run ETL & graph math unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Build Connected Cloud graphs from sample data
+        run: python etl/build_graphs.py --input data/sample --out web/public/data
+
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install & build Vite frontend
+        working-directory: web
+        run: npm install && npm run build

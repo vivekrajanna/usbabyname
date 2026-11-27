@@ -1,0 +1,25 @@
+# Secrets & local overrides
+.env
+.env.*
+!.env.example
+
+# Raw SSA downloads (users download directly from Data.gov)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/
+
+# Web / Node / Vite
+web/node_modules/
+web/dist/
+web/public/data/*.json
+!web/public/data/.gitkeep
+
+# Docker Appwrite volumes
+appwrite/
+
+# Python & OS
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db

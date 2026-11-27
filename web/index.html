@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USBabyNames — Connected Atlas of American Names</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-orb">🌌</div>
+      <div>
+        <h1>USBabyNames <span class="badge-tag">Connected Atlas</span></h1>
+        <p class="subtitle">SSA National &amp; State Data • Powered by Self-Hosted Appwrite + Vite</p>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="lens-switcher" id="lensSwitcher" role="tablist" aria-label="Story Views">
+        <button class="lens-btn active" data-lens="popular">🏆 Popular Names</button>
+        <button class="lens-btn" data-lens="trends">📈 Trends</button>
+        <button class="lens-btn" data-lens="sound_alike">🔊 Sound-Alike Clusters</button>
+        <button class="lens-btn" data-lens="gender_bridge">🌉 Gender-Crossover Bridge</button>
+        <button class="lens-btn" data-lens="constellation">✨ Constellations</button>
+      </div>
+      <div class="search-wrap">
+        <input id="nameSearch" type="search" placeholder="Search any name (e.g. James, Mary, Ashley)..." autocomplete="off" />
+      </div>
+      <div class="backend-pill" id="backendStatus">⚡ Local Snapshot</div>
+    </div>
+  </header>
+
+  <section class="year-ribbon" id="yearRibbon" hidden>
+    <div class="year-ribbon-left">
+      <span class="year-label">ERA SCRUBBER</span>
+      <strong class="year-big" id="yearDisplay">1990</strong>
+      <input id="yearSlider" type="range" min="0" max="0" value="0" step="1" aria-label="Select year" />
+      <div class="year-chips" id="yearChips"></div>
+    </div>
+    <div class="macro-strip" id="macroStrip"></div>
+  </section>
+
+  <main class="workspace">
+    <section class="popular-stage" id="popularStage">
+      <div class="stage-header">
+        <div>
+          <h2 id="popularTitle">🏆 Most Popular Baby Names — All Time</h2>
+          <p id="popularSubtitle">Filter by any year from 1880 to 2025, or explore All-Time champions for Male &amp; Female.</p>
+        </div>
+        <div class="popular-filters">
+          <select id="popularYearSelect" class="filter-select" aria-label="Filter popular names by year">
+            <option value="all_time">🌟 All Time (Default)</option>
+          </select>
+          <div class="gender-pills" id="popularGenderPills">
+            <button class="g-pill active" data-gender="both">Both</button>
+            <button class="g-pill" data-gender="M">👦 Male</button>
+            <button class="g-pill" data-gender="F">👧 Female</button>
+          </div>
+          <select id="popularLimitSelect" class="filter-select" aria-label="Rows to display">
+            <option value="25" selected>Top 25</option>
+            <option value="50">Top 50</option>
+            <option value="100">Top 100</option>
+          </select>
+        </div>
+      </div>
+      <div class="popular-quick-years" id="popularQuickYears"></div>
+      <div class="popular-grid" id="popularGrid"></div>
+    </section>
+
+    <section class="trends-stage" id="trendsStage" hidden>
+      <div class="stage-header">
+        <div>
+          <h2>📈 US Baby Population &amp; Male / Female Ratio Trends</h2>
+          <p>Hover any year to inspect total SSA births, Boys vs. Girls counts, and exact Male / Female % ratios (click a year to inspect its #1 name).</p>
+        </div>
+        <div class="gender-pills" id="trendsRangePills">
+          <button class="g-pill active" data-range="all">All (1880–2025)</button>
+          <button class="g-pill" data-range="modern">1935–2025</button>
+          <button class="g-pill" data-range="boom">Baby Boom</button>
+          <button class="g-pill" data-range="recent">1980–2025</button>
+        </div>
+      </div>
+
+      <div class="trends-kpi-grid" id="trendsKpis"></div>
+
+      <div class="trends-card">
+        <div class="trends-card-head">
+          <div>
+            <h3>📊 Total Baby Population (Stacked Boys + Girls) + Overlaid Male % / Female % Ratios</h3>
+            <p class="trends-sub">Left axis: Total SSA births/year • Right axis: Male % (cyan line) &amp; Female % (pink line) around 50% parity</p>
+          </div>
+          <div class="trends-toggles">
+            <button class="jump-pill active" id="togglePopArea">📊 Population Area</button>
+            <button class="jump-pill active" id="toggleMaleLine">👦 Male %</button>
+            <button class="jump-pill active" id="toggleFemaleLine">👧 Female %</button>
+            <button class="jump-pill active" id="toggleEraMarkers">🏷️ Era Markers</button>
+          </div>
+        </div>
+        <div class="trends-canvas-box">
+          <canvas id="popTrendsCanvas"></canvas>
+          <div class="trends-tooltip" id="trendsTooltip" hidden></div>
+        </div>
+      </div>
+
+      <div class="trends-card">
+        <div class="trends-card-head">
+          <div>
+            <h3>🌟 The Age of Uniqueness: Unique Names per Year vs. Top-10 Concentration %</h3>
+            <p class="trends-sub">Left axis: Unique names registered (emerald area) • Right axis: Share of babies given a Top-10 name (orange line)</p>
+          </div>
+        </div>
+        <div class="trends-canvas-box">
+          <canvas id="diversityTrendsCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="graph-stage" id="graphStage" hidden>
+      <div class="stage-header">
+        <div>
+          <h2 id="lensTitle">1990 Sound-Alike Cluster Map</h2>
+          <p id="lensSubtitle">Click any glowing node to explore its history, Wikipedia famous people, timeline &amp; state map.</p>
+        </div>
+        <div class="legend" id="graphLegend"></div>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="cloudCanvas"></canvas>
+        <div class="pole-labels" id="poleLabels" hidden>
+          <span class="pole-m">← Boys-Leaning</span>
+          <span class="pole-u">⚡ Unisex Crossover Bridge ⚡</span>
+          <span class="pole-f">Girls-Leaning →</span>
+        </div>
+        <div class="canvas-hud">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="hud-btn" id="reheatBtn" title="Re-settle graph physics">🔄 Reset Layout</button>
+            <button class="hud-btn active" id="mysterySoundBtn" title="Toggle calm ambient soundscape">🎵 Calm Sound: ON</button>
+          </div>
+          <span class="hud-hint">Click any circle • Drag nodes • Hover edges</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="inspector" id="inspectorPanel">
+      <div class="inspector-empty" id="inspectorEmpty">
+        <div class="empty-icon">👆</div>
+        <h3>Touch Any Name Node</h3>
+        <p>Select a circle in the Connected Cloud to inspect its <strong>name history</strong>, <strong>famous people from Wikipedia</strong>, <strong>popularity timeline across years</strong>, and <strong>US state hotspots</strong>.</p>
+        <div class="shortlist-box" id="shortlistEmptyWrap"></div>
+      </div>
+
+      <div class="inspector-content" id="inspectorContent" hidden>
+        <div class="insp-hero">
+          <div>
+            <div class="insp-badges" id="inspBadges"></div>
+            <h2 id="inspName">Ashley</h2>
+            <p class="insp-note" id="inspOriginNote"></p>
+          </div>
+          <button class="fav-btn" id="favToggleBtn">☆ Save</button>
+        </div>
+
+        <div class="kpi-row" id="inspKpis"></div>
+
+        <div class="gender-bar-wrap">
+          <div class="gender-bar-labels">
+            <span id="genderMLabel">Boys 0%</span>
+            <span id="genderFLabel">Girls 100%</span>
+          </div>
+          <div class="gender-bar"><div class="gender-fill-m" id="genderFillM"></div><div class="gender-fill-f" id="genderFillF"></div></div>
+        </div>
+
+        <div class="insp-jump-bar" id="inspJumpBar">
+          <button class="jump-pill active" data-target="secTimeline">📈 Timeline</button>
+          <button class="jump-pill" data-target="secHistory">📜 History</button>
+          <button class="jump-pill" data-target="secFamous">🌟 Famous</button>
+          <button class="jump-pill" data-target="secStates" id="jumpStatesBtn">🗺️ States</button>
+          <button class="jump-pill" data-target="secShortlist" id="jumpShortlistBtn">⭐ Saved</button>
+        </div>
+
+        <div class="insp-section" id="secNeighbors">
+          <h3>🔗 Connected Nodes in This Lens</h3>
+          <div class="chip-list" id="inspNeighbors"></div>
+        </div>
+
+        <div class="insp-section" id="secTimeline">
+          <h3>📈 Popularity Across Years (Timeline)</h3>
+          <canvas id="timelineCanvas" width="380" height="130"></canvas>
+          <div class="twins-row" id="inspEraTwins"></div>
+        </div>
+
+        <div class="insp-section" id="secHistory">
+          <h3>📜 Name History (Wikipedia)</h3>
+          <p class="wiki-history" id="inspWikiHistory">Loading history from Wikipedia…</p>
+        </div>
+
+        <div class="insp-section" id="secFamous">
+          <h3>🌟 Famous People (Wikipedia)</h3>
+          <div class="famous-list" id="inspFamousList">Loading notable people…</div>
+        </div>
+
+        <div class="insp-section" id="secStates">
+          <h3>🗺️ State Popularity Hotspots</h3>
+          <div class="state-grid" id="inspStateGrid"></div>
+        </div>
+
+        <div class="insp-section" id="secShortlist">
+          <h3>⭐ Your Saved Shortlist</h3>
+          <div class="chip-list" id="shortlistChips"></div>
+        </div>
+      </div>
+      <button class="scroll-cue" id="inspectorScrollCue" hidden>↓ Scroll for History &amp; Famous People</button>
+    </aside>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
